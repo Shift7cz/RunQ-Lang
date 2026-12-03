@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include <string>
 #include <vector>
 #include "../Type/Type.hpp"
@@ -52,8 +53,9 @@ public:
     int identifier;
     std::vector<AslArgument> args;
     Type returnType;
+    std::vector<std::unique_ptr<AslNode>>;
 
-    FuncAslNode(AslNodeType t) : AslNode(t) {};
+    FuncAslNode(AslNodeType t) : AslNode(t) {}
 };
 
 class ExternFuncAslNode : public AslNode {
@@ -61,6 +63,7 @@ public:
     int identifier;
     std::vector<AslArgument> args;
     Type returnType;
+
     ExternFuncAslNode(AslNodeType t) : AslNode(t) {};
 };
 
@@ -94,11 +97,13 @@ public:
     CondJumpNode(AslNodeType t) : AslNode(t) {};
 };
 
-class MakeImutIntNode : public AslNode {
+class MakeImutNode : public AslNode {
 public:
     int identifier;
     Type dataType;
     std::string data; // string bcoz it cna handle any data and even u2048 sized data
+
+    MakeImutNode(AslNodeType t) : AslNode(t) {};
 };
 
 class CreateMutNode : public AslNode {

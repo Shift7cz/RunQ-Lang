@@ -1,6 +1,23 @@
 #include "Asl.hpp"
 #include "../Checker/Logger.hpp"
 
+int Asl::getNextId() {
+    int retVal = nextId;
+    nextId++;
+    return retVal;
+}
+
+int Asl::addEntry(const std::string& identifier) {
+    int id = getNextId();
+    regEntryInt[nextId] = identifier;
+    regEntryString[identifier] = id;
+    return id;
+}
+
+void Asl::add(const AslNode &node) {
+    list.push_back(node);
+}
+
 void Asl::print() {
     if (list.size() == 0) Log::log("Nothing to print; asl is empty!!!");
 

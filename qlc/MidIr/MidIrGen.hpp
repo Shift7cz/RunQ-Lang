@@ -5,19 +5,10 @@
 #include "../Parser/Ast.hpp"
 
 class MidIrGen {
-    enum RegisterEntryObj {
-        Fn,
-        ExternFn,
-        ImutVar,
-        MutVar
-    };
-    struct RegisterEntry {
-        RegisterEntryObj obj;
-        std::string name;
-    };
+    std::vector<std::unique_ptr<AslNode>> flattenBody(std::vector<std::unique_ptr<AstNode>> body);
 
-    std::map<int, RegisterEntry> registers; // maps signatures to names to info about what it is
-
+    ExternFuncAslNode flattenExternFn(ExternFuncAstNode * node);
+    FuncAslNode flattenFn(FuncAstNode * node);
 public:
     Asl asl;
 
