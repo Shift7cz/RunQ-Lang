@@ -1,7 +1,7 @@
 #pragma once
 
 #include <map>
-#include "../Parser/Ast.hpp"
+#include "../Runq/Parser/Ast.hpp"
 
 class Checker {
 public:

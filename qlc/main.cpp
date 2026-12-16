@@ -1,7 +1,7 @@
 #include <iostream>
-#include "Lexer/Lexer.hpp"
-#include "Parser/Parser.hpp"
-#include "Codegen/CodeGen.hpp"
+#include "Runq/Lexer/Lexer.hpp"
+#include "Runq/Parser/Parser.hpp"
+#include "Runq/Codegen/CodeGen.hpp"
 #include "Project/Project.hpp"
 #include <filesystem>
 #include <fstream>

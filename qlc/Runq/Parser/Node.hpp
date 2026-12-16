@@ -3,7 +3,7 @@
 #include <vector>
 #include <memory>
 #include "../Lexer/Token.hpp"
-#include "../Type/Type.hpp"
+#include "../../Type/Type.hpp"
 
 enum class NodeType {
     Unassigned,

@@ -3,7 +3,7 @@
 #include <map>
 
 #include "../Parser/Ast.hpp"
-#include "../Project/Project.hpp"
+#include "../../Project/Project.hpp"
 #include "LlvmWrap.hpp"
 
 class CodeGen {

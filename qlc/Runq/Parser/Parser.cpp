@@ -2,7 +2,7 @@
 
 #include <iostream>
 #include <llvm/IR/Argument.h>
-#include "../Checker/Logger.hpp"
+#include "../../Checker/Logger.hpp"
 
 void Parser::advance() {
     currentToken = lexer.nextToken();

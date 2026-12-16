@@ -28,20 +28,20 @@ llvm_map_components_to_libnames(llvm_libs
 )
 
 add_executable(RunQ-Lang qlc/main.cpp
-        qlc/Lexer/Lexer.cpp
-        qlc/Lexer/Lexer.hpp
-        qlc/Parser/Parser.cpp
-        qlc/Parser/Parser.hpp
+        qlc/Runq/Lexer/Lexer.cpp
+        qlc/Runq/Lexer/Lexer.hpp
+        qlc/Runq/Parser/Parser.cpp
+        qlc/Runq/Parser/Parser.hpp
         qlc/Checker/Checker.cpp
         qlc/Checker/Checker.hpp
-        qlc/Codegen/CodeGen.cpp
-        qlc/Codegen/CodeGen.hpp
-        qlc/Lexer/Token.hpp
-        qlc/Parser/Node.hpp
-        qlc/Parser/Ast.hpp
-        qlc/Parser/Ast.cpp
-        qlc/Codegen/LlvmWrap.cpp
-        qlc/Codegen/LlvmWrap.hpp
+        qlc/Runq/Codegen/CodeGen.cpp
+        qlc/Runq/Codegen/CodeGen.hpp
+        qlc/Runq/Lexer/Token.hpp
+        qlc/Runq/Parser/Node.hpp
+        qlc/Runq/Parser/Ast.hpp
+        qlc/Runq/Parser/Ast.cpp
+        qlc/Runq/Codegen/LlvmWrap.cpp
+        qlc/Runq/Codegen/LlvmWrap.hpp
         qlc/Project/Project.cpp
         qlc/Project/Project.hpp
         qlc/Checker/Logger.cpp
