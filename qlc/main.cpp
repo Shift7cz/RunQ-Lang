@@ -108,6 +108,8 @@ int main() {
     path = "../libExample/Library-Example.qlc";
     //compile(path, std::filesystem::path(path).filename().string());
     path = "../example/RunQ-Project.qlc";
+    //compile(path, std::filesystem::path(path).filename().string());
+    path = "../testProject/Test-RunQ-Project.qlc";
     compile(path, std::filesystem::path(path).filename().string());  // todo: changeable
 
     return 0;

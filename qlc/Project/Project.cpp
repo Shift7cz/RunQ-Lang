@@ -6,6 +6,7 @@
 
 enum ProjectTokenType {
     Runq,
+    MicroQ,
     C,
     Library,
     Flags,
@@ -37,6 +38,9 @@ void Project::load(std::string path) {
         if (runqProject[i] == '\n' || runqProject[i] == ' ') {
             if (current == "[RunQ]") {
                 tokens.push_back(ProjectToken{Runq, current}); current = "";
+            }
+            else if (current == "[MicroQ]") {
+                tokens.push_back(ProjectToken{MicroQ, current}); current = "";
             }
             else if (current == "[C]") {
                 tokens.push_back(ProjectToken{C, current}); current = "";
@@ -71,6 +75,9 @@ void Project::load(std::string path) {
         if (tokens[i].Type == Runq) {
             group = Runq;
         }
+        else if (tokens[i].Type == MicroQ) {
+            group = MicroQ;
+        }
         else if (tokens[i].Type == C) {
             group = C;
         }
@@ -88,6 +95,9 @@ void Project::load(std::string path) {
             switch (group) {
                 case Runq:
                     runqList.push_back(tokens[i].Data);
+                    break;
+                case MicroQ:
+                    microqList.push_back(tokens[i].Data);
                     break;
                 case C:
                     cList.push_back(tokens[i].Data);
@@ -118,6 +128,10 @@ void Project::load(std::string path) {
     // std::cout << "runqlist" << std::endl;
     // for (int i = 0; i < runqList.size(); i++) {
     //     std::cout << runqList[i] << std::endl;
+    // }
+    // std::cout << "microqList" << std::endl;
+    // for (int i = 0; i < microqList.size(); i++) {
+    //     std::cout << microqList[i] << std::endl;
     // }
     // std::cout << "liblist" << std::endl;
     // for (int i = 0; i < libList.size(); i++) {

@@ -2,7 +2,9 @@
 > DevMode
 
 [RunQ]
-> main.runq
+
+[MicroQ]
+> main.microq
 
 [C]
 [Library]
