@@ -2,8 +2,10 @@
 
 #include <string>
 #include <cctype>
+#include <iostream>
 
-Lexer::Lexer(std::string cde, std::string src) {
+
+Runq::Lexer::Lexer(std::string cde, std::string src) {
     line = 0;
     column = 0;
     pos = 0;
@@ -11,7 +13,7 @@ Lexer::Lexer(std::string cde, std::string src) {
     source = src;
 }
 
-char Lexer::advance() {
+char Runq::Lexer::advance() {
     if (pos >= code.length()) {
         return '\0';
     }
@@ -29,14 +31,14 @@ char Lexer::advance() {
     return current;
 }
 
-char Lexer::peak() {
+char Runq::Lexer::peak() {
     if (pos >= code.length()) {
         return '\0';
     }
     return code[pos];
 }
 
-bool Lexer::skipWhiteSpace() {
+bool Runq::Lexer::skipWhiteSpace() {
     if (peak() == ' ' || peak() == '\t' || peak() == '\n') {
         advance();
         return true;
@@ -45,7 +47,7 @@ bool Lexer::skipWhiteSpace() {
 }
 
 
-Token Lexer::nextToken() {
+Runq::Token Runq::Lexer::nextToken() {
     while (skipWhiteSpace()) {}
 
     switch (peak()) {

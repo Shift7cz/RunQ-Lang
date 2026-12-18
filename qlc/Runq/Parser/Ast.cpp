@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-void Ast::print() { // helper print function, debugging.
+void Runq::Ast::print() { // helper print function, debugging.
     if (!root) {
         std::cout << "AST is empty.\n";
         return;
@@ -12,7 +12,7 @@ void Ast::print() { // helper print function, debugging.
     printNode(root.get(), 0);
 }
 
-void Ast::add(Ast &otherAst) {
+void Runq::Ast::add(Ast &otherAst) {
     RootNode& otherRoot = static_cast<RootNode&>(*otherAst.root);
     RootNode* myRoot = static_cast<RootNode*>(root.get());
     for (int i = 0; i < otherRoot.body.size(); i++) {
@@ -20,7 +20,7 @@ void Ast::add(Ast &otherAst) {
     }
 }
 
-std::string Ast::typeToString(Type type) {
+std::string Runq::Ast::typeToString(Type type) {
     std::string str;
     if (type.kind == Int_) {
         if (type.isSigned) {
@@ -46,7 +46,7 @@ std::string Ast::typeToString(Type type) {
     }
 }
 
-void Ast::printNode(Node* node, int indent) { // helper print function, {ai/2}
+void Runq::Ast::printNode(Node* node, int indent) { // helper print function, {ai/2}
     if (!node) return;
 
     // Create indentation string (2 spaces per level)

@@ -28,7 +28,7 @@ public:
     // types
     llvm::Type* createType(const Type& t);
 
-    std::vector<llvm::Type*> argsToLlvmTypes(const std::vector<Argument>& args);
+    std::vector<llvm::Type*> argsToLlvmTypes(const std::vector<Runq::Argument>& args);
 
     // structure
     llvm::Function* createFunc(const std::string& name, llvm::Type* retType, const std::vector<llvm::Type*>& paramTypes);
@@ -50,7 +50,7 @@ public:
     llvm::Value* createDevide(llvm::Value* operand1, llvm::Value* operand2);
 
     // variable operations
-    llvm::Value *createRegister(llvm::Value *value, TokenType type, std::string name);
+    llvm::Value *createRegister(llvm::Value *value, Runq::TokenType type, std::string name);
     llvm::Value *createAlloca(const std::string &name, llvm::Type *type);
     llvm::Value *createStore(llvm::Value *value, llvm::Value *pointer);
     llvm::Value *createLoad(llvm::Type *type, llvm::Value *pointer);
@@ -63,7 +63,7 @@ public:
 
     llvm::Value *createFuncCall(const std::string &name, std::vector<llvm::Value *> args);
 
-    llvm::Value *createCompare(TokenType op, llvm::Value *operand1, llvm::Value *operand2);
+    llvm::Value *createCompare(Runq::TokenType op, llvm::Value *operand1, llvm::Value *operand2);
 
     // output
     void print();

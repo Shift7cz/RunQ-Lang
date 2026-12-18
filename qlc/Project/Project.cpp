@@ -129,10 +129,10 @@ void Project::load(std::string path) {
     // for (int i = 0; i < runqList.size(); i++) {
     //     std::cout << runqList[i] << std::endl;
     // }
-    // std::cout << "microqList" << std::endl;
-    // for (int i = 0; i < microqList.size(); i++) {
-    //     std::cout << microqList[i] << std::endl;
-    // }
+    std::cout << "microqList" << std::endl;
+    for (int i = 0; i < microqList.size(); i++) {
+        std::cout << microqList[i] << std::endl;
+    }
     // std::cout << "liblist" << std::endl;
     // for (int i = 0; i < libList.size(); i++) {
     //     std::cout << libList[i] << std::endl;

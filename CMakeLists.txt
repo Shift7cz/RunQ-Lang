@@ -42,6 +42,9 @@ add_executable(RunQ-Lang qlc/main.cpp
         qlc/Runq/Parser/Ast.cpp
         qlc/Runq/Codegen/LlvmWrap.cpp
         qlc/Runq/Codegen/LlvmWrap.hpp
+        qlc/Microq/Lexer/Lexer.cpp
+        qlc/Microq/Lexer/Lexer.hpp
+        qlc/Microq/Lexer/Token.hpp
         qlc/Project/Project.cpp
         qlc/Project/Project.hpp
         qlc/Checker/Logger.cpp

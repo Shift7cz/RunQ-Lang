@@ -30,7 +30,7 @@ llvm::Type* LlvmWrap::createType(const Type& t) {
     }
 }
 
-std::vector<llvm::Type*> LlvmWrap::argsToLlvmTypes(const std::vector<Argument>& args) {
+std::vector<llvm::Type*> LlvmWrap::argsToLlvmTypes(const std::vector<Runq::Argument>& args) {
     std::vector<llvm::Type*> types;
     for (const auto& arg : args) {
         types.push_back(createType(arg.type));
@@ -90,7 +90,7 @@ llvm::Value * LlvmWrap::createDevide(llvm::Value *operand1, llvm::Value *operand
     return builder->CreateSDiv(operand1, operand2, "sdivtmp");  // S = signed, matches i32
 }
 
-llvm::Value * LlvmWrap::createRegister(llvm::Value *value, TokenType type, std::string name) {
+llvm::Value * LlvmWrap::createRegister(llvm::Value *value, Runq::TokenType type, std::string name) {
     // llvm::Value* zeroVal;
     // switch (type) {
     //     case TokenType::I32: zeroVal = llvm::ConstantInt::get(i32Type(), 0); break;
@@ -133,14 +133,14 @@ llvm::Value* LlvmWrap::createFuncCall(const std::string& name, std::vector<llvm:
     return builder->CreateCall(fn, args, "calltmp");
 }
 
-llvm::Value* LlvmWrap::createCompare(TokenType op, llvm::Value* operand1, llvm::Value* operand2) {
+llvm::Value* LlvmWrap::createCompare(Runq::TokenType op, llvm::Value* operand1, llvm::Value* operand2) {
     switch (op) {
-        case TokenType::IsEqualTo:    return builder->CreateICmpEQ(operand1, operand2, "cmptmp");
-        case TokenType::NotEqualTo:   return builder->CreateICmpNE(operand1, operand2, "cmptmp");
-        case TokenType::LessThan:     return builder->CreateICmpSLT(operand1, operand2, "cmptmp");
-        case TokenType::GreaterThan:  return builder->CreateICmpSGT(operand1, operand2, "cmptmp");
-        case TokenType::LessOrEqual:  return builder->CreateICmpSLE(operand1, operand2, "cmptmp");
-        case TokenType::GreaterOrEqual: return builder->CreateICmpSGE(operand1, operand2, "cmptmp");
+        case Runq::TokenType::IsEqualTo:    return builder->CreateICmpEQ(operand1, operand2, "cmptmp");
+        case Runq::TokenType::NotEqualTo:   return builder->CreateICmpNE(operand1, operand2, "cmptmp");
+        case Runq::TokenType::LessThan:     return builder->CreateICmpSLT(operand1, operand2, "cmptmp");
+        case Runq::TokenType::GreaterThan:  return builder->CreateICmpSGT(operand1, operand2, "cmptmp");
+        case Runq::TokenType::LessOrEqual:  return builder->CreateICmpSLE(operand1, operand2, "cmptmp");
+        case Runq::TokenType::GreaterOrEqual: return builder->CreateICmpSGE(operand1, operand2, "cmptmp");
         default: return nullptr;
     }
 }

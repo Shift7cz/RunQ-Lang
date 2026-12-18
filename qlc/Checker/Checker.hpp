@@ -11,11 +11,11 @@ public:
 
     std::map<std::string, FnEntry> signatures;
 
-    void addFnEntry(FuncNode * node);
-    void addExternFnEntry(ExternFuncNode * node);
+    void addFnEntry(Runq::FuncNode * node);
+    void addExternFnEntry(Runq::ExternFuncNode * node);
 
-    void validateCall(FuncLoadNode * node);
-    void visit(Node * node);
+    void validateCall(Runq::FuncLoadNode * node);
+    void visit(Runq::Node * node);
 
-    void check(Ast& ast);
+    void check(Runq::Ast& ast);
 };

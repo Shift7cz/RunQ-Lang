@@ -6,12 +6,12 @@
 CodeGen::CodeGen() : llvm("RunQ-Lang_Test") {
 }
 
-void CodeGen::declareFunction(FuncNode *node) {
+void CodeGen::declareFunction(Runq::FuncNode *node) {
     //std::cout << "entering switch" << std::endl;
     currentFunction = llvm.createFunc(std::string(node->identifier), llvm.createType(node->returnType), llvm.argsToLlvmTypes(node->args));
 }
 
-llvm::Value* CodeGen::compileFunction(FuncNode* node) {
+llvm::Value* CodeGen::compileFunction(Runq::FuncNode* node) {
     //std::cout << "entering compilefunc" << std::endl;
     symbolTable.clear(); // new function scope
 
@@ -47,7 +47,7 @@ llvm::Value* CodeGen::compileFunction(FuncNode* node) {
     return currentFunction;
 }
 
-llvm::Value * CodeGen::compileExternFunction(ExternFuncNode *node) {
+llvm::Value * CodeGen::compileExternFunction(Runq::ExternFuncNode *node) {
     symbolTable.clear(); // new function scope
 
     //std::cout << "entering switch" << std::endl;
@@ -65,71 +65,71 @@ llvm::Value * CodeGen::compileExternFunction(ExternFuncNode *node) {
     return currentFunction;
 }
 
-llvm::Value* CodeGen::compileExpression(Node* node) {
+llvm::Value* CodeGen::compileExpression(Runq::Node* node) {
     if (!node) return nullptr;
 
     switch (node->type) {
-        case NodeType::Func: {
-            return compileFunction(static_cast<FuncNode*>(node));
+        case Runq::NodeType::Func: {
+            return compileFunction(static_cast<Runq::FuncNode*>(node));
         }
         // case NodeType::ExternFunc: {
         //     return compileExternFunction(static_cast<ExternFuncNode*>(node));
         // }
-        case NodeType::If: {
-            return compileIf(static_cast<IfNode*>(node));
+        case Runq::NodeType::If: {
+            return compileIf(static_cast<Runq::IfNode*>(node));
         }
-        case NodeType::Return: {
-            return compileReturn(static_cast<ReturnNode*>(node));
+        case Runq::NodeType::Return: {
+            return compileReturn(static_cast<Runq::ReturnNode*>(node));
         }
-        case NodeType::IntLiteral: {
-            auto* literal = static_cast<IntLiteralNode*>(node);
+        case Runq::NodeType::IntLiteral: {
+            auto* literal = static_cast<Runq::IntLiteralNode*>(node);
             return llvm.createIntLiteral(literal->value, literal->type.bitSize, literal->type.isSigned);
         }
-        case NodeType::FloatLiteral: {
-            auto* literal = static_cast<FloatLiteralNode*>(node);
+        case Runq::NodeType::FloatLiteral: {
+            auto* literal = static_cast<Runq::FloatLiteralNode*>(node);
             return llvm.createF64Literal(literal->value); // todo: handling of other sized floats
         }
-        case NodeType::BoolLiteral: {
-            auto* literal = static_cast<BoolLiteralNode*>(node);
+        case Runq::NodeType::BoolLiteral: {
+            auto* literal = static_cast<Runq::BoolLiteralNode*>(node);
             return llvm.createIntLiteral(literal->value, 1, false); // i1 has to actually be u1, otherwise its either 0 or -1
         }
-        case NodeType::CharLiteral: {
-            auto* literal = static_cast<CharLiteralNode*>(node);
+        case Runq::NodeType::CharLiteral: {
+            auto* literal = static_cast<Runq::CharLiteralNode*>(node);
             return llvm.createIntLiteral(literal->value, 8, true); // todo: char can be not signed
         }
-        case NodeType::MathOperator: {
-            auto* mathOp = static_cast<MathOperatorNode*>(node);
+        case Runq::NodeType::MathOperator: {
+            auto* mathOp = static_cast<Runq::MathOperatorNode*>(node);
             llvm::Value* left = compileExpression(mathOp->operand1.get());
             llvm::Value* right = compileExpression(mathOp->operand2.get());
 
             switch (mathOp->operatorType) {
-                case TokenType::Plus:  return llvm.createPlus(left, right);
-                case TokenType::Dash:  return llvm.createMinus(left, right);
-                case TokenType::Star:  return llvm.createMultiply(left, right);
-                case TokenType::Slash: return llvm.createDevide(left, right);
+                case Runq::TokenType::Plus:  return llvm.createPlus(left, right);
+                case Runq::TokenType::Dash:  return llvm.createMinus(left, right);
+                case Runq::TokenType::Star:  return llvm.createMultiply(left, right);
+                case Runq::TokenType::Slash: return llvm.createDevide(left, right);
                 default: return nullptr;
             }
         }
-        case NodeType::Compare: {
-            auto* cmp = static_cast<CompareNode*>(node);
+        case Runq::NodeType::Compare: {
+            auto* cmp = static_cast<Runq::CompareNode*>(node);
             llvm::Value* operand1 = compileExpression(cmp->operand1.get());
             llvm::Value* operand2 = compileExpression(cmp->operand2.get());
             return llvm.createCompare(cmp->compareType , operand1, operand2);
         }
-        case NodeType::VarDeclare: {
-            return compileVarDeclare(static_cast<VarDeclareNode*>(node));
+        case Runq::NodeType::VarDeclare: {
+            return compileVarDeclare(static_cast<Runq::VarDeclareNode*>(node));
         }
-        case NodeType::VarLoad: {
-            return compileVarLoad(static_cast<VarLoadNode*>(node));
+        case Runq::NodeType::VarLoad: {
+            return compileVarLoad(static_cast<Runq::VarLoadNode*>(node));
         }
-        case NodeType::VarMod: {
-            return compileVarMod(static_cast<VarModNode*>(node));
+        case Runq::NodeType::VarMod: {
+            return compileVarMod(static_cast<Runq::VarModNode*>(node));
         }
-        case NodeType::FuncLoad: {
-            return compileFuncLoad(static_cast<FuncLoadNode*>(node));
+        case Runq::NodeType::FuncLoad: {
+            return compileFuncLoad(static_cast<Runq::FuncLoadNode*>(node));
         }
-        case NodeType::While: {
-            return compileWhile(static_cast<WhileNode*>(node));
+        case Runq::NodeType::While: {
+            return compileWhile(static_cast<Runq::WhileNode*>(node));
         }
         default:
             //std::cerr << "Unknown node type in CodeGen" << std::endl;
@@ -138,13 +138,13 @@ llvm::Value* CodeGen::compileExpression(Node* node) {
     return nullptr;
 }
 
-llvm::Value* CodeGen::compileReturn(ReturnNode* node) { // todo: return statement typing
+llvm::Value* CodeGen::compileReturn(Runq::ReturnNode* node) { // todo: return statement typing
     if (!node->body) return llvm.createReturn(nullptr); // when return is void
     llvm::Value* val = compileExpression(node->body.get());
     return llvm.createReturn(val);
 }
 
-llvm::Value* CodeGen::compileVarDeclare(VarDeclareNode* node) {
+llvm::Value* CodeGen::compileVarDeclare(Runq::VarDeclareNode* node) {
     if (!node->isMutable) {
         // immutable - SSA value, no alloca needed
         llvm::Value* val = compileExpression(node->body.get());
@@ -166,7 +166,7 @@ llvm::Value* CodeGen::compileVarDeclare(VarDeclareNode* node) {
     return llvm.createStore(val, pointer);
 }
 
-llvm::Value * CodeGen::compileVarLoad(VarLoadNode *node) {
+llvm::Value * CodeGen::compileVarLoad(Runq::VarLoadNode *node) {
     auto& entry = symbolTable[std::string(node->identifier)];
     if (entry.isMutable) {
         return llvm.createLoad(entry.type, entry.value); // value is pointer
@@ -174,13 +174,13 @@ llvm::Value * CodeGen::compileVarLoad(VarLoadNode *node) {
     return entry.value; // value is direct SSA value
 }
 
-llvm::Value * CodeGen::compileVarMod(VarModNode *node) {
+llvm::Value * CodeGen::compileVarMod(Runq::VarModNode *node) {
     auto& entry = symbolTable[std::string(node->identifier)];
     llvm::Value* val = compileExpression(node->body.get());
     return llvm.createStore(val, entry.value); // entry.value is the pointer
 }
 
-llvm::Value * CodeGen::compileFuncLoad(FuncLoadNode *node) {
+llvm::Value * CodeGen::compileFuncLoad(Runq::FuncLoadNode *node) {
     //std::cout << "entering compilefuncload" << std::endl;
     llvm::Function* fn = llvm.getFunction(std::string(node->identifier));
     if (!fn) {
@@ -197,7 +197,7 @@ llvm::Value * CodeGen::compileFuncLoad(FuncLoadNode *node) {
     return llvm.createFuncCall(std::string(node->identifier), args);
 }
 
-llvm::Value* CodeGen::compileIf(IfNode* node) {
+llvm::Value* CodeGen::compileIf(Runq::IfNode* node) {
     llvm::Value* condition = compileExpression(node->condition.get());
     bool doesElseExist = !node->elseBody.empty();
 
@@ -236,7 +236,7 @@ llvm::Value* CodeGen::compileIf(IfNode* node) {
     return nullptr;
 }
 
-llvm::Value * CodeGen::compileWhile(WhileNode *node) { // todo: return in while not handled
+llvm::Value * CodeGen::compileWhile(Runq::WhileNode *node) { // todo: return in while not handled
     llvm::BasicBlock* conditionBlock = llvm.createBlockNoInsert("whileCondition", currentFunction);
     llvm::BasicBlock* bodyBlock = llvm.createBlockNoInsert("whileBody", currentFunction);
     llvm::BasicBlock* mergeBlock = llvm.createBlockNoInsert("whileMerge", currentFunction);
@@ -257,19 +257,19 @@ llvm::Value * CodeGen::compileWhile(WhileNode *node) { // todo: return in while 
     return nullptr;
 }
 
-void CodeGen::compile(Ast& ast, bool generateCompiledFiles, bool printIr, bool isLibrary, bool emitAsm, std::string outputLocation) {
+void CodeGen::compile(Runq::Ast& ast, bool generateCompiledFiles, bool printIr, bool isLibrary, bool emitAsm, std::string outputLocation) {
     if (!ast.root) { std::cout << "no AST found" << std::endl; return; }
 
-    if (ast.root->type == NodeType::Root) {
-        auto node = static_cast<RootNode*>(ast.root.get());
+    if (ast.root->type == Runq::NodeType::Root) {
+        auto node = static_cast<Runq::RootNode*>(ast.root.get());
 
         // first pass
         for (const auto& statement : node->body) {
-            if (statement->type == NodeType::Func) {
-                declareFunction(static_cast<FuncNode*>(statement.get()));
+            if (statement->type == Runq::NodeType::Func) {
+                declareFunction(static_cast<Runq::FuncNode*>(statement.get()));
             }
-            else if (statement->type == NodeType::ExternFunc) {
-                compileExternFunction(static_cast<ExternFuncNode*>(statement.get()));
+            else if (statement->type == Runq::NodeType::ExternFunc) {
+                compileExternFunction(static_cast<Runq::ExternFuncNode*>(statement.get()));
             }
         }
 

@@ -4,21 +4,21 @@
 #include <llvm/IR/Argument.h>
 #include "../../Checker/Logger.hpp"
 
-void Parser::advance() {
+void Runq::Parser::advance() {
     currentToken = lexer.nextToken();
     while (currentToken.type == TokenType::Comment) {
         currentToken = lexer.nextToken();
     }
 }
 
-bool Parser::expect(TokenType expected) {
+bool Runq::Parser::expect(TokenType expected) {
     if (currentToken.type == expected) {
         return true;
     }
     return false;
 }
 
-bool Parser::expectAndConsume(TokenType expected, bool logError) {
+bool Runq::Parser::expectAndConsume(TokenType expected, bool logError) {
     if (!expect(expected)) {
         if (logError) Log::error("Expected '" + std::string(tokenTypeToString(expected)) + "', but got '" + currentToken.data + "'", currentToken.line, currentToken.column, currentToken.source);
         return false;
@@ -27,7 +27,7 @@ bool Parser::expectAndConsume(TokenType expected, bool logError) {
     return true;
 }
 
-Type Parser::getType() {
+Type Runq::Parser::getType() {
     TokenType token;
     std::string data;
     if (expect(TokenType::SignedInt)
@@ -71,7 +71,7 @@ Type Parser::getType() {
     return {Unknown_, 0, false};
 }
 
-Type Parser::makeType(Token token) {
+Type Runq::Parser::makeType(Token token) {
     TokenType tokenType;
     std::string data;
     if (expect(TokenType::SignedInt)
@@ -113,7 +113,7 @@ Type Parser::makeType(Token token) {
     return {Unknown_, 0, false};
 }
 
-void Parser::parse() {
+void Runq::Parser::parse() {
     advance();
 
     auto rootNode = std::make_unique<RootNode>();
@@ -123,7 +123,7 @@ void Parser::parse() {
     ast.root = std::move(rootNode);
 }
 
-std::vector<std::unique_ptr<Node>> Parser::parseBlock(bool stopAtBrace) {
+std::vector<std::unique_ptr<Runq::Node>> Runq::Parser::parseBlock(bool stopAtBrace) {
     std::vector<std::unique_ptr<Node>> block;
 
     while (!(expect(TokenType::ClosedBrace) && stopAtBrace) && currentToken.type != TokenType::EndOfFile) {
@@ -174,7 +174,7 @@ std::vector<std::unique_ptr<Node>> Parser::parseBlock(bool stopAtBrace) {
     return block;
 }
 
-std::unique_ptr<Node> Parser::parseFn() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseFn() {
     if (!expectAndConsume(TokenType::Fn, true)) return nullptr; // move past fn
     auto funcNode = std::make_unique<FuncNode>();
 
@@ -227,7 +227,7 @@ std::unique_ptr<Node> Parser::parseFn() {
     return funcNode;
 }
 
-std::unique_ptr<Node> Parser::parseExternFn() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseExternFn() {
     if (!expectAndConsume(TokenType::Extern, true)) return nullptr; // move past extern
     if (!expectAndConsume(TokenType::Fn, true)) return nullptr; // move past fn
     auto funcNode = std::make_unique<ExternFuncNode>();
@@ -280,7 +280,7 @@ std::unique_ptr<Node> Parser::parseExternFn() {
     return funcNode;
 }
 
-std::unique_ptr<Node> Parser::parseEntry() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseEntry() {
     //std::cout << "start of entry\n";
     if (!expectAndConsume(TokenType::Entry, true)) return nullptr;
 
@@ -314,7 +314,7 @@ std::unique_ptr<Node> Parser::parseEntry() {
     return funcNode;
 }
 
-std::unique_ptr<Node> Parser::parseRet() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseRet() {
     if (!expectAndConsume(TokenType::Return, true)) return nullptr;
 
     auto retNode = std::make_unique<ReturnNode>();
@@ -335,7 +335,7 @@ std::unique_ptr<Node> Parser::parseRet() {
     return retNode;
 }
 
-std::unique_ptr<Node> Parser::parseIf() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseIf() {
     if (!expectAndConsume(TokenType::If, true)) return nullptr;
     auto ifNode = std::make_unique<IfNode>();
 
@@ -357,7 +357,7 @@ std::unique_ptr<Node> Parser::parseIf() {
     return ifNode;
 }
 
-std::unique_ptr<Node> Parser::parseWhile() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseWhile() {
     //std::cout << "entered while\n";
     if (!expectAndConsume(TokenType::While, true)) return nullptr;
     auto whileNode = std::make_unique<WhileNode>();
@@ -373,7 +373,7 @@ std::unique_ptr<Node> Parser::parseWhile() {
     return whileNode;
 }
 
-std::unique_ptr<Node> Parser::parseVarDeclare() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseVarDeclare() {
     if (!expectAndConsume(TokenType::Let, true)) return nullptr;
 
     bool isMutable = false;
@@ -406,7 +406,7 @@ std::unique_ptr<Node> Parser::parseVarDeclare() {
     return varNode;
 }
 
-std::unique_ptr<Node> Parser::parseLoad() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseLoad() {
     if (expect(TokenType::Identifier)) {
         std::string identifier = currentToken.data;
         advance(); // after the identifier
@@ -456,7 +456,7 @@ std::unique_ptr<Node> Parser::parseLoad() {
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseVarMod() { // NOT IN USE !!!
+std::unique_ptr<Runq::Node> Runq::Parser::parseVarMod() { // NOT IN USE !!!
     if (!expect(TokenType::Identifier))  {
         Log::error("Unexpected token '"+ currentToken.data + "'", currentToken.line, currentToken.column, currentToken.source);
         return nullptr;
@@ -475,7 +475,7 @@ std::unique_ptr<Node> Parser::parseVarMod() { // NOT IN USE !!!
     return varNode;
 }
 
-std::unique_ptr<Node> Parser::parseIntLiteral() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseIntLiteral() {
     if (expect(TokenType::IntLiteral)) {
         auto intNode = std::make_unique<IntLiteralNode>();
         intNode->value = std::atoi(currentToken.data.data());
@@ -510,7 +510,7 @@ std::unique_ptr<Node> Parser::parseIntLiteral() {
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseFloatLiteral() { //todo: f32/f64 handling
+std::unique_ptr<Runq::Node> Runq::Parser::parseFloatLiteral() { //todo: f32/f64 handling
     if (expect(TokenType::FloatLiteral)) {
         auto floatNode = std::make_unique<FloatLiteralNode>();
         floatNode->value = std::atof(currentToken.data.data());
@@ -523,7 +523,7 @@ std::unique_ptr<Node> Parser::parseFloatLiteral() { //todo: f32/f64 handling
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseBoolLiteral() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseBoolLiteral() {
     if (expect(TokenType::BoolLiteral)) {
         auto boolNode = std::make_unique<BoolLiteralNode>();
         if (currentToken.data == "true") boolNode->value = true;
@@ -541,7 +541,7 @@ std::unique_ptr<Node> Parser::parseBoolLiteral() {
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseCharLiteral() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseCharLiteral() {
     if (expect(TokenType::CharLiteral)) {
         auto boolNode = std::make_unique<CharLiteralNode>();
         boolNode->value = currentToken.data[0]; // todo: escape sequence parsing
@@ -554,7 +554,7 @@ std::unique_ptr<Node> Parser::parseCharLiteral() {
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parsePrimary() {
+std::unique_ptr<Runq::Node> Runq::Parser::parsePrimary() {
     if (expect(TokenType::IntLiteral))   return parseIntLiteral();
     if (expect(TokenType::FloatLiteral)) return parseFloatLiteral();
     if (expect(TokenType::BoolLiteral))  return parseBoolLiteral();
@@ -564,7 +564,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseMultiplicative() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseMultiplicative() {
     auto left = parsePrimary();
     while (expect(TokenType::Star) || expect(TokenType::Slash)) {
         TokenType op = currentToken.type;
@@ -579,7 +579,7 @@ std::unique_ptr<Node> Parser::parseMultiplicative() {
     return left;
 }
 
-std::unique_ptr<Node> Parser::parseComparison() { // todo: comparisons with floats
+std::unique_ptr<Runq::Node> Runq::Parser::parseComparison() { // todo: comparisons with floats
     if (expect(TokenType::BoolLiteral)) {
         auto boolNode = parseBoolLiteral();
         return boolNode;
@@ -634,7 +634,7 @@ std::unique_ptr<Node> Parser::parseComparison() { // todo: comparisons with floa
     return nullptr;
 }
 
-std::unique_ptr<Node> Parser::parseExpresion() {
+std::unique_ptr<Runq::Node> Runq::Parser::parseExpresion() {
     auto left = parseMultiplicative();
     while (expect(TokenType::Plus) || expect(TokenType::Dash)) {
         TokenType op = currentToken.type;

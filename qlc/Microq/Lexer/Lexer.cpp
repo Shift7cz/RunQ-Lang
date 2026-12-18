@@ -3,7 +3,7 @@
 #include <string>
 #include <cctype>
 
-Lexer::Lexer(std::string cde, std::string src) {
+Microq::Lexer::Lexer(std::string cde, std::string src) {
     line = 0;
     column = 0;
     pos = 0;
@@ -11,7 +11,7 @@ Lexer::Lexer(std::string cde, std::string src) {
     source = src;
 }
 
-char Lexer::advance() {
+char Microq::Lexer::advance() {
     if (pos >= code.length()) {
         return '\0';
     }
@@ -29,14 +29,14 @@ char Lexer::advance() {
     return current;
 }
 
-char Lexer::peak() {
+char Microq::Lexer::peak() {
     if (pos >= code.length()) {
         return '\0';
     }
     return code[pos];
 }
 
-bool Lexer::skipWhiteSpace() {
+bool Microq::Lexer::skipWhiteSpace() {
     if (peak() == ' ' || peak() == '\t' || peak() == '\n') {
         advance();
         return true;
@@ -45,7 +45,7 @@ bool Lexer::skipWhiteSpace() {
 }
 
 
-Token Lexer::nextToken() {
+Microq::Token Microq::Lexer::nextToken() {
     while (skipWhiteSpace()) {}
 
     switch (peak()) {

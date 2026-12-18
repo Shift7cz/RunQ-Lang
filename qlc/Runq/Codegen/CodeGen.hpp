@@ -19,22 +19,22 @@ private:
     LlvmWrap llvm;
     llvm::Function* currentFunction = nullptr;
 
-    void declareFunction(FuncNode* node);
-    llvm::Value* compileFunction(FuncNode* node);
-    llvm::Value* compileExternFunction(ExternFuncNode* node);
-    llvm::Value* compileExpression(Node* node);
-    llvm::Value* compileReturn(ReturnNode* node);
-    llvm::Value* compileVarDeclare(VarDeclareNode* node);
-    llvm::Value* compileVarLoad(VarLoadNode* node);
-    llvm::Value* compileVarMod(VarModNode* node);
-    llvm::Value* compileFuncLoad(FuncLoadNode* node);
-    llvm::Value* compileIf(IfNode* node);
-    llvm::Value* compileWhile(WhileNode* node);
+    void declareFunction(Runq::FuncNode* node);
+    llvm::Value* compileFunction(Runq::FuncNode* node);
+    llvm::Value* compileExternFunction(Runq::ExternFuncNode* node);
+    llvm::Value* compileExpression(Runq::Node* node);
+    llvm::Value* compileReturn(Runq::ReturnNode* node);
+    llvm::Value* compileVarDeclare(Runq::VarDeclareNode* node);
+    llvm::Value* compileVarLoad(Runq::VarLoadNode* node);
+    llvm::Value* compileVarMod(Runq::VarModNode* node);
+    llvm::Value* compileFuncLoad(Runq::FuncLoadNode* node);
+    llvm::Value* compileIf(Runq::IfNode* node);
+    llvm::Value* compileWhile(Runq::WhileNode* node);
 
 public:
     std::vector<std::string> cList;
     std::vector<std::string> libList;
 
     CodeGen();
-    void compile(Ast& ast, bool generateCompiledFiles, bool printIr, bool isLibrary, bool emitAsm, std::string outputLocation);
+    void compile(Runq::Ast& ast, bool generateCompiledFiles, bool printIr, bool isLibrary, bool emitAsm, std::string outputLocation);
 };

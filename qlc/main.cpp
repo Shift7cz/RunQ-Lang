@@ -2,12 +2,15 @@
 #include "Runq/Lexer/Lexer.hpp"
 #include "Runq/Parser/Parser.hpp"
 #include "Runq/Codegen/CodeGen.hpp"
+#include "Microq/Lexer/Lexer.hpp"
+#include "Microq/Lexer/Token.hpp"
 #include "Project/Project.hpp"
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 
 #include "Checker/Checker.hpp"
+#include "Microq/Lexer/Lexer.hpp"
 
 std::string readFile(const std::string& path) {
     std::ifstream file(path);
@@ -52,52 +55,95 @@ void compile(std::string path, std::string projectFile) {
     //     std::filesystem::current_path(originalPath);
     // }
 
-    std::vector<Ast> asts;
+    //////////
+    // RUNQ //
+    //////////
+    if (prj.runqList.size() > 0) {
+        std::cout << "Compiling RunqQ" << std::endl;
+        std::vector<Runq::Ast> asts;
 
-    for (int i = 0; i < prj.runqList.size(); i++) {
-        std::string source = readFile(prj.runqList[i]);
+        for (int i = 0; i < prj.runqList.size(); i++) {
+            std::string source = readFile(prj.runqList[i]);
 
-        if (devMode) std::cout << "Source ->\n" << source << "\n\nLexer out ->"<< std::endl;
+            if (devMode) std::cout << "Source ->\n" << source << "\n\nLexer out ->"<< std::endl;
 
-        Lexer lexer(source, prj.runqList[i]);
+            Runq::Lexer lexer(source, prj.runqList[i]);
 
-        if (devMode) {
-            bool isAtEnd = false;
-            while (!isAtEnd) {
-                Token token = lexer.nextToken();
-                std::cout << token << std::endl;
-                if (token.type == TokenType::EndOfFile) {
-                    isAtEnd = true;
+            if (devMode) {
+                bool isAtEnd = false;
+                while (!isAtEnd) {
+                    Runq::Token token = lexer.nextToken();
+                    std::cout << token << std::endl;
+                    if (token.type == Runq::TokenType::EndOfFile) {
+                        isAtEnd = true;
+                    }
                 }
             }
+
+            if (devMode) std::cout << "\n\nParser out ->" << std::endl;
+
+            Runq::Lexer lexer2(source, prj.runqList[i]);
+            Runq::Parser parser(lexer2);
+
+            parser.parse();
+            if (devMode) parser.ast.print();
+            asts.push_back(std::move(parser.ast));
         }
 
-        if (devMode) std::cout << "\n\nParser out ->" << std::endl;
+        std::cout << "Merging asts..." << std::endl;
+        for (int i = 1; i < asts.size(); i++) {
+            asts[0].add(asts[i]);
+        }
 
-        Lexer lexer2(source, prj.runqList[i]);
-        Parser parser(lexer2);
+        Checker checker;
+        checker.check(asts[0]);
 
-        parser.parse();
-        if (devMode) parser.ast.print();
-        asts.push_back(std::move(parser.ast));
+        if (devMode) asts[0].print();
+
+        if (devMode) std::cout << "\n\nLLVM out -> \n" << std::endl;
+
+        CodeGen codegen;
+        codegen.cList = prj.cList;
+        codegen.libList = prj.libList;
+        codegen.compile(asts[0], !dontCompile, devMode, isLibrary, emitAsm, prj.outputLocation);
+    }
+    else {
+        std::cout << "No RunQ code used" << std::endl;
     }
 
-    std::cout << "Merging asts..." << std::endl;
-    for (int i = 1; i < asts.size(); i++) {
-        asts[0].add(asts[i]);
+    ////////////
+    // MicroQ //
+    ////////////
+
+    if (prj.microqList.size() > 0) {
+        std::cout << "Compiling MicroQ" << std::endl;
+
+        for (int i = 0; i < prj.microqList.size(); i++) {
+            std::string source = readFile(prj.microqList[i]);
+
+            if (devMode) std::cout << "Source ->\n" << source << "\n\nLexer out ->"<< std::endl;
+
+            Microq::Lexer lexer(source, prj.microqList[i]);
+
+            if (devMode) {
+                bool isAtEnd = false;
+                while (!isAtEnd) {
+                    Microq::Token token = lexer.nextToken();
+                    std::cout << token << std::endl;
+                    if (token.type == Microq::TokenType::EndOfFile) {
+                        isAtEnd = true;
+                    }
+                }
+            }
+
+            if (devMode) std::cout << "\n\nParser out ->" << std::endl;
+
+            // todo: wip - add when it exists inside microq
+        }
     }
-
-    Checker checker;
-    checker.check(asts[0]);
-
-    if (devMode) asts[0].print();
-
-    if (devMode) std::cout << "\n\nLLVM out -> \n" << std::endl;
-
-    CodeGen codegen;
-    codegen.cList = prj.cList;
-    codegen.libList = prj.libList;
-    codegen.compile(asts[0], !dontCompile, devMode, isLibrary, emitAsm, prj.outputLocation);
+    else {
+        std::cout << "No MicroQ code used" << std::endl;
+    }
 }
 
 int main() {
